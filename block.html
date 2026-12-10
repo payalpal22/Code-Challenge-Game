@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stellar Academy - Code Challenge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Fira Code", monospace;
+      }
+      .theme-dark {
+        background-color: #1a202c;
+        color: #d1d5db;
+      }
+      .theme-light {
+        background-color: #f3f4f6;
+        color: #1f2937;
+      }
+      .theme-neon {
+        background-color: #0b0f19;
+        color: #e9efff;
+      }
+      .neon-text-primary {
+        color: #00ffff;
+      }
+      .neon-bg-primary {
+        background-color: #00ffff;
+      }
+      .neon-glow {
+        box-shadow: 0 0 5px #00ffff, 0 0 10px #00ffff, 0 0 15px #00ffff;
+      }
+      .btn-theme {
+        transition: all 0.3s ease;
+      }
+      .btn-theme:hover {
+        transform: scale(1.05);
+      }
+      .card-bg {
+        transition: all 0.3s ease;
+      }
+      .card-bg:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 25px -5px rgba(0, 0, 0, 0.1),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      }
+      .input-style {
+        background-color: transparent;
+        border-radius: 0.5rem;
+        outline: none;
+        border: 2px solid #6b7280;
+        transition: border-color 0.3s;
+      }
+      .input-style:focus {
+        border-color: #00ffff;
+      }
+      #code-editor {
+        height: 100%;
+        min-height: 400px;
+        font-size: 1rem;
+        line-height: 1.5;
+        resize: vertical;
+      }
+      #live-preview {
+        width: 100%;
+        height: 100%;
+        border: 2px solid #6b7280;
+      }
+      .modal {
+        transition: opacity 0.3s ease;
+      }
+    </style>
+  </head>
+  <body class="theme-dark min-h-screen flex flex-col">
+    <!-- Theme Selection & Character Section -->
+    <div
+      id="welcome-screen"
+      class="fixed inset-0 flex items-center justify-center p-8 z-50"
+    >
+      <div class="card-bg p-8 rounded-lg shadow-xl max-w-lg w-full text-center">
+        <h2 class="text-3xl font-bold mb-6 text-white">Choose Your Theme</h2>
+        <div class="grid grid-cols-3 gap-4">
+          <button
+            data-theme="dark"
+            class="btn-theme p-4 rounded-lg shadow-md bg-gray-800 text-white"
+          >
+            Dark
+          </button>
+          <button
+            data-theme="light"
+            class="btn-theme p-4 rounded-lg shadow-md bg-gray-200 text-gray-800"
+          >
+            Light
+          </button>
+          <button
+            data-theme="neon"
+            class="btn-theme p-4 rounded-lg shadow-md bg-blue-900 text-cyan-400"
+          >
+            Neon
+          </button>
+        </div>
+        <h2 class="text-3xl font-bold mt-8 mb-6 text-white">
+          Choose Your Character
+        </h2>
+        <div class="grid grid-cols-3 gap-4">
+          <button
+            data-char="1"
+            class="btn-theme p-4 rounded-lg shadow-md card-bg text-center flex flex-col items-center"
+          >
+            <span class="text-4xl">🤖</span>
+            <span class="mt-2 text-sm font-semibold">Bot</span>
+          </button>
+          <button
+            data-char="2"
+            class="btn-theme p-4 rounded-lg shadow-md card-bg text-center flex flex-col items-center"
+          >
+            <span class="text-4xl">🚀</span>
+            <span class="mt-2 text-sm font-semibold">Pilot</span>
+          </button>
+          <button
+            data-char="3"
+            class="btn-theme p-4 rounded-lg shadow-md card-bg text-center flex flex-col items-center"
+          >
+            <span class="text-4xl">🧑‍💻</span>
+            <span class="mt-2 text-sm font-semibold">Coder</span>
+          </button>
+        </div>
+        <button
+          id="start-btn"
+          class="mt-8 px-6 py-3 font-semibold rounded-lg btn-theme bg-green-500 text-white hidden"
+        >
+          Start Challenge
+        </button>
+      </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="main-app" class="hidden flex-1 flex flex-col">
+      <header class="p-4 shadow-md flex justify-between items-center z-10">
+        <div class="flex items-center space-x-2">
+          <span id="char-icon" class="text-3xl"></span>
+          <h1 class="text-2xl font-bold">Code Challenge</h1>
+        </div>
+        <div class="flex items-center space-x-4">
+          <span id="progress-text" class="text-lg"></span>
+        </div>
+      </header>
+
+      <main class="flex-1 p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="flex flex-col">
+          <div class="mb-4">
+            <h3 class="text-xl font-bold mb-2">Instructions</h3>
+            <p id="challenge-prompt" class="text-lg"></p>
+          </div>
+          <textarea id="code-editor" class="flex-1 p-4 input-style"></textarea>
+          <div class="mt-4 flex space-x-4">
+            <button
+              id="run-btn"
+              class="px-6 py-3 font-semibold rounded-lg btn-theme bg-blue-600 text-white"
+            >
+              Run
+            </button>
+            <button
+              id="hint-btn"
+              class="px-6 py-3 font-semibold rounded-lg btn-theme bg-yellow-500 text-white"
+            >
+              Hint
+            </button>
+            <button
+              id="submit-btn"
+              class="px-6 py-3 font-semibold rounded-lg btn-theme bg-green-600 text-white"
+            >
+              Submit
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-col">
+          <h3 class="text-xl font-bold mb-2">Preview</h3>
+          <iframe id="live-preview" class="flex-1 input-style"></iframe>
+        </div>
+      </main>
+
+      <!-- Modals -->
+      <div
+        id="modal-container"
+        class="fixed inset-0 flex items-center justify-center bg-gray-900 bg-opacity-75 modal opacity-0 pointer-events-none z-50"
+      >
+        <div
+          class="p-8 rounded-lg shadow-2xl text-center max-w-sm w-full transition-transform transform scale-95"
+        >
+          <h3 id="modal-title" class="text-3xl font-bold mb-4"></h3>
+          <p id="modal-message" class="text-lg mb-4"></p>
+          <button
+            id="modal-close-btn"
+            class="px-6 py-3 font-semibold rounded-lg btn-theme bg-blue-600 text-white"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const challenges = [
+        {
+          prompt:
+            "Your mission: create a heading for your webpage. Use the `<h1>` tag and the text 'Hello, World!'.",
+          solution: `<h1>Hello, World!</h1>`,
+          hints: [
+            "Hint 1: You need to use the `<h1>` tag to create a heading.",
+            "Hint 2: Place the text 'Hello, World!' between the opening `<h1>` and closing `</h1>` tags.",
+            "Hint 3: The complete code is `<h1>Hello, World!</h1>`.",
+          ],
+        },
+        {
+          prompt:
+            "Next, add a paragraph below your heading. Use the `<p>` tag and the text 'This is my first website.'",
+          solution: `<h1>Hello, World!</h1><p>This is my first website.</p>`,
+          hints: [
+            "Hint 1: You'll need to use the `<p>` tag to create a paragraph.",
+            "Hint 2: The paragraph should go directly after the `<h1>` tag.",
+            "Hint 3: The complete code is `<h1>Hello, World!</h1><p>This is my first website.</p>`.",
+          ],
+        },
+        {
+          prompt:
+            "Great job! Now, let's add an image. Use the `<img>` tag with the `src` attribute set to 'https://placehold.co/200x200/png' and an `alt` attribute set to 'A placeholder image'.",
+          solution: `<h1>Hello, World!</h1><p>This is my first website.</p><img src="https://placehold.co/200x200/png" alt="A placeholder image">`,
+          hints: [
+            "Hint 1: The `<img>` tag is a self-closing tag, so it doesn't need a closing tag like `</img>`.",
+            "Hint 2: The `src` attribute specifies the image's source, and the `alt` attribute provides alternative text for accessibility.",
+            "Hint 3: Your code should be `<img src='https://placehold.co/200x200/png' alt='A placeholder image'>`.",
+          ],
+        },
+      ];
+
+      let currentChallengeIndex = 0;
+      let hintCount = 0;
+      let currentTheme = "dark";
+      let currentCharacter = "";
+
+      const welcomeScreen = document.getElementById("welcome-screen");
+      const mainApp = document.getElementById("main-app");
+      const themeButtons = document.querySelectorAll(".btn-theme[data-theme]");
+      const charButtons = document.querySelectorAll(".btn-theme[data-char]");
+      const startBtn = document.getElementById("start-btn");
+      const codeEditor = document.getElementById("code-editor");
+      const livePreview = document.getElementById("live-preview");
+      const challengePrompt = document.getElementById("challenge-prompt");
+      const progressText = document.getElementById("progress-text");
+      const runBtn = document.getElementById("run-btn");
+      const hintBtn = document.getElementById("hint-btn");
+      const submitBtn = document.getElementById("submit-btn");
+      const modalContainer = document.getElementById("modal-container");
+      const modalTitle = document.getElementById("modal-title");
+      const modalMessage = document.getElementById("modal-message");
+      const modalCloseBtn = document.getElementById("modal-close-btn");
+      const charIcon = document.getElementById("char-icon");
+
+      const updateTheme = (theme) => {
+        currentTheme = theme;
+        document.body.className = `min-h-screen flex flex-col theme-${theme}`;
+        if (theme === "neon") {
+          document.body.classList.add("neon-text-primary");
+          document.querySelectorAll(".btn-theme").forEach((btn) => {
+            btn.classList.remove(
+              "bg-gray-200",
+              "text-gray-800",
+              "bg-gray-800",
+              "text-white",
+              "bg-blue-600",
+              "bg-yellow-500",
+              "bg-green-600"
+            );
+            btn.classList.add(
+              "bg-blue-900",
+              "text-cyan-400",
+              "border-2",
+              "border-cyan-400",
+              "neon-glow"
+            );
+          });
+          document
+            .querySelectorAll("h1, h2, h3")
+            .forEach((el) => el.classList.add("neon-text-primary"));
+          document
+            .querySelectorAll(".input-style")
+            .forEach((el) => (el.style.borderColor = "#00ffff"));
+        } else {
+          document.body.classList.remove("neon-text-primary");
+          document.querySelectorAll(".btn-theme").forEach((btn) => {
+            btn.classList.remove(
+              "bg-blue-900",
+              "text-cyan-400",
+              "border-2",
+              "border-cyan-400",
+              "neon-glow"
+            );
+          });
+          document
+            .querySelectorAll("h1, h2, h3")
+            .forEach((el) => el.classList.remove("neon-text-primary"));
+          document
+            .querySelectorAll(".input-style")
+            .forEach((el) => (el.style.borderColor = "#6b7280"));
+          if (theme === "dark") {
+            document.querySelector("#main-app header").style.backgroundColor =
+              "#1f2937";
+            document.querySelector(
+              "#modal-container div"
+            ).style.backgroundColor = "#1f2937";
+          } else {
+            document.querySelector("#main-app header").style.backgroundColor =
+              "#ffffff";
+            document.querySelector(
+              "#modal-container div"
+            ).style.backgroundColor = "#ffffff";
+          }
+        }
+      };
+
+      const updateProgress = () => {
+        progressText.textContent = `Challenge ${currentChallengeIndex + 1} of ${
+          challenges.length
+        }`;
+      };
+
+      const renderChallenge = () => {
+        if (currentChallengeIndex < challenges.length) {
+          const challenge = challenges[currentChallengeIndex];
+          challengePrompt.textContent = challenge.prompt;
+          codeEditor.value = "";
+          livePreview.srcdoc = "";
+          hintCount = 0;
+          updateProgress();
+        } else {
+          modalTitle.textContent = "Mission Accomplished!";
+          modalMessage.textContent =
+            "You've completed all challenges. Great job!";
+          modalCloseBtn.textContent = "Restart";
+          modalCloseBtn.onclick = () => window.location.reload();
+          showModal();
+        }
+      };
+
+      const showModal = () => {
+        modalContainer.classList.remove("opacity-0", "pointer-events-none");
+      };
+
+      const hideModal = () => {
+        modalContainer.classList.add("opacity-0", "pointer-events-none");
+      };
+
+      themeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          themeButtons.forEach((b) =>
+            b.classList.remove("border-2", "border-white")
+          );
+          btn.classList.add("border-2", "border-white");
+          updateTheme(btn.dataset.theme);
+        });
+      });
+
+      charButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          charButtons.forEach((b) =>
+            b.classList.remove("border-2", "border-white")
+          );
+          btn.classList.add("border-2", "border-white");
+          currentCharacter = btn.dataset.char;
+          startBtn.classList.remove("hidden");
+          switch (currentCharacter) {
+            case "1":
+              charIcon.textContent = "🤖";
+              break;
+            case "2":
+              charIcon.textContent = "🚀";
+              break;
+            case "3":
+              charIcon.textContent = "🧑‍💻";
+              break;
+          }
+        });
+      });
+
+      startBtn.addEventListener("click", () => {
+        welcomeScreen.style.display = "none";
+        mainApp.classList.remove("hidden");
+        renderChallenge();
+      });
+
+      codeEditor.addEventListener("input", () => {
+        livePreview.srcdoc = codeEditor.value;
+      });
+
+      runBtn.addEventListener("click", () => {
+        livePreview.srcdoc = codeEditor.value;
+      });
+
+      hintBtn.addEventListener("click", () => {
+        const challenge = challenges[currentChallengeIndex];
+        if (hintCount < challenge.hints.length) {
+          modalTitle.textContent = "Hint";
+          modalMessage.textContent = challenge.hints[hintCount];
+          showModal();
+          hintCount++;
+        } else {
+          modalTitle.textContent = "No more hints!";
+          modalMessage.textContent =
+            "You have seen all the hints for this challenge.";
+          showModal();
+        }
+      });
+
+      submitBtn.addEventListener("click", () => {
+        const userCode = codeEditor.value.trim().replace(/\s/g, "");
+        const solutionCode = challenges[currentChallengeIndex].solution
+          .trim()
+          .replace(/\s/g, "");
+        if (userCode === solutionCode) {
+          modalTitle.textContent = "Correct!";
+          modalMessage.textContent = "You did it! Click next to continue.";
+          modalCloseBtn.textContent = "Next Challenge";
+          modalCloseBtn.onclick = () => {
+            hideModal();
+            currentChallengeIndex++;
+            renderChallenge();
+          };
+        } else {
+          modalTitle.textContent = "Incorrect";
+          modalMessage.textContent =
+            "That's not quite right. Check your code and try again.";
+          modalCloseBtn.textContent = "Try Again";
+          modalCloseBtn.onclick = hideModal;
+        }
+        showModal();
+      });
+
+      modalCloseBtn.addEventListener("click", hideModal);
+
+      window.onload = () => {
+        updateTheme("dark");
+      };
+    </script>
+  </body>
+</html>
