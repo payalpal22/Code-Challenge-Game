@@ -1,4 +1,4 @@
-# 🚀 Stellar Academy
+# Stellar Academy
 
 A gamified learning platform prototype built with plain HTML, CSS and JavaScript. It has two parts:
 
@@ -9,7 +9,7 @@ No build step and no backend. Everything runs in the browser.
 
 ---
 
-## ✨ Features
+## Features
 
 ### Student Dashboard and Planet Lander
 - **Subject cards** (Mathematics, Science). Science → *The Solar System* launches the game; other cards show a "Coming Soon" modal.
@@ -31,7 +31,7 @@ No build step and no backend. Everything runs in the browser.
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 .
@@ -45,7 +45,7 @@ No build step and no backend. Everything runs in the browser.
 
 ---
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 | Area | Tools |
 |---|---|
@@ -57,7 +57,7 @@ No build step and no backend. Everything runs in the browser.
 
 ---
 
-## ▶️ Getting Started
+## Getting Started
 
 1. **Clone or download** the project.
 2. Open `index.html` in a browser (for the dashboard and game), or open `block.html` (for the Code Challenge).
@@ -76,7 +76,7 @@ Then visit `http://localhost:8000`.
 
 ---
 
-## 🎮 How to Play Planet Lander
+## How to Play Planet Lander
 
 | Control | Action |
 |---|---|
@@ -88,7 +88,7 @@ Then visit `http://localhost:8000`.
 
 ---
 
-## 🧩 Customization
+##  Customization
 
 **Game tuning** (top of `script.js`):
 ```js
@@ -113,7 +113,7 @@ const landingPadWidth = 60;
 
 ---
 
-## ⚠️ Known Limitations
+##  Known Limitations
 
 - Student data is mocked; no authentication or persistence.
 - Only the Solar System module is playable; other subject cards are placeholders.
@@ -123,7 +123,7 @@ const landingPadWidth = 60;
 
 ---
 
-## 🗺️ Roadmap Ideas
+## Roadmap Ideas
 
 - More modules: Mathematics, more Science games
 - Real score tracking and teacher analytics
@@ -133,6 +133,6 @@ const landingPadWidth = 60;
 
 ---
 
-## 📄 License
+## License
 
 © 2025 Stellar Academy. All rights reserved. 
